@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBOM Blockchain Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom">
+        <div class="container-fluid px-4">
+            <span class="navbar-brand fw-bold">SBOM Blockchain Demo</span>
+            <div class="ms-auto">
+                <span class="badge bg-primary text-white" id="chainInfoBadge">Network: Đang tải...</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid h-100">
+        <div class="row g-0 h-100">
+            <!-- Sidebar -->
+            <div class="col-md-3 sidebar">
+                <div class="p-3">
+                    <h6 class="text-uppercase fw-bold text-muted mb-3">Thông tin Blockchain</h6>
+
+                    <div class="info-block mb-3">
+                        <small class="text-muted d-block">Network ID</small>
+                        <div class="monospace" id="networkId">--</div>
+                    </div>
+
+                    <div class="info-block mb-3">
+                        <small class="text-muted d-block">Block hiện tại</small>
+                        <div class="monospace" id="currentBlock">--</div>
+                    </div>
+
+                    <div class="info-block mb-3">
+                        <small class="text-muted d-block">Tài khoản</small>
+                        <div class="monospace text-sm" id="accountCount">--</div>
+                    </div>
+
+                    <button class="btn btn-sm btn-outline-secondary w-100 mb-3" id="refreshChainBtn">Làm mới</button>
+
+                    <hr>
+
+                    <h6 class="text-uppercase fw-bold text-muted mb-3">Khối gần đây</h6>
+                    <div id="recentBlocksList" style="max-height: 300px; overflow-y: auto;">
+                        <small class="text-muted">Không có dữ liệu</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 main-content">
+                <div class="p-4">
+                    <!-- Tabs Navigation -->
+                    <ul class="nav nav-tabs mb-4 border-bottom" id="mainTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="tab-sbom" data-bs-toggle="tab" data-bs-target="#content-sbom" type="button">SBOM</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-did" data-bs-toggle="tab" data-bs-target="#content-did" type="button">Đăng ký (DID/VC)</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-kb1" data-bs-toggle="tab" data-bs-target="#content-kb1" type="button">Kịch bản 1</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-kb2" data-bs-toggle="tab" data-bs-target="#content-kb2" type="button">Kịch bản 2</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-kb3" data-bs-toggle="tab" data-bs-target="#content-kb3" type="button">Kịch bản 3 - ZKP</button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content" id="mainTabsContent">
+                        <!-- Tab 1: SBOM -->
+                        <div class="tab-pane fade show active" id="content-sbom" role="tabpanel">
+                            <h5 class="mb-4">SBOM hiện tại</h5>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <button class="btn btn-primary me-2" id="btnGenerateDemo">Tạo SBOM demo</button>
+                                    <button class="btn btn-outline-primary" id="btnUploadSBOM">Tải lên SBOM</button>
+                                    <input type="file" id="sbomFileInput" accept=".json" style="display: none;">
+                                </div>
+                            </div>
+
+                            <div id="sbomInfo" style="display: none;">
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <small class="text-muted d-block">bomFormat</small>
+                                        <div id="sbomFormat">--</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <small class="text-muted d-block">specVersion</small>
+                                        <div id="sbomSpecVersion">--</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <small class="text-muted d-block">Timestamp</small>
+                                        <div id="sbomTimestamp">--</div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">SHA-256 Hash</small>
+                                    <div class="monospace text-break" id="sbomHash">--</div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h6>Các thành phần</h6>
+                                    <div style="max-height: 400px; overflow-y: auto;">
+                                        <table class="table table-sm table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Name</th>
+                                                    <th>Version</th>
+                                                    <th>Supplier</th>
+                                                    <th>License</th>
+                                                    <th>PURL</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="sbomComponentsTable">
+                                                <tr>
+                                                    <td colspan="5" class="text-muted">Chưa có SBOM</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="sbomNoData" class="alert alert-info">
+                                Chưa có SBOM. Hãy tạo hoặc tải lên một SBOM.
+                            </div>
+                        </div>
+
+                        <!-- Tab 2: DID/VC Registry -->
+                        <div class="tab-pane fade" id="content-did" role="tabpanel">
+                            <h5 class="mb-4">Đăng ký (DID/VC)</h5>
+
+                            <div class="mb-4">
+                                <h6>DID Registry</h6>
+                                <div class="mb-3">
+                                    <button class="btn btn-primary btn-sm" id="btnRegisterDID">Đăng ký DID mới</button>
+                                    <button class="btn btn-outline-primary btn-sm" id="btnGenerateDemoDIDs">Tạo DID demo</button>
+                                </div>
+                                <table class="table table-sm table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>DID</th>
+                                            <th>Role</th>
+                                            <th>Public Key (truncated)</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="didRegistryTable">
+                                        <tr>
+                                            <td colspan="4" class="text-muted">Chưa có DID nào được đăng ký</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="mb-4">
+                                <h6>VC Registry</h6>
+                                <div class="mb-3">
+                                    <button class="btn btn-primary btn-sm" id="btnIssueEligibilityVC">Cấp Eligibility VC</button>
+                                    <button class="btn btn-outline-primary btn-sm" id="btnGenerateDemoVC">Tạo VC demo</button>
+                                </div>
+                                <table class="table table-sm table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>VC ID</th>
+                                            <th>Issuer</th>
+                                            <th>Subject</th>
+                                            <th>Type</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vcRegistryTable">
+                                        <tr>
+                                            <td colspan="4" class="text-muted">Chưa có VC nào được cấp</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div id="registryResultPanel" style="display: none;">
+                                <h6>Kết quả giao dịch</h6>
+                                <div id="registryResult" class="alert alert-info"></div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: Scenario 1 - Full Disclosure -->
+                        <div class="tab-pane fade" id="content-kb1" role="tabpanel">
+                            <h5 class="mb-4">Kịch bản 1 - Full Disclosure</h5>
+                            <p class="text-muted mb-4">NCC công khai toàn bộ SBOM. Bên mua xác minh bằng SHA-256 hash trên blockchain.</p>
+
+                            <div class="mb-4">
+                                <button class="btn btn-primary" id="btnFullDisclosure">Phát hành SBOM VC (Full)</button>
+                            </div>
+
+                            <div id="kb1ResultPanel" style="display: none;">
+                                <h6>Kết quả xác minh</h6>
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">SBOM Hash (Tính toán)</small>
+                                                <div class="monospace text-sm" id="kb1ComputedHash">--</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">On-chain Hash</small>
+                                                <div class="monospace text-sm" id="kb1OnChainHash">--</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row mb-3">
+                                            <div class="col-md-12">
+                                                <small class="text-muted d-block">Trạng thái khớp</small>
+                                                <div class="fs-5 fw-bold" id="kb1MatchStatus">--</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">Transaction Hash</small>
+                                                <div class="monospace text-sm" id="kb1TxHash">--</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">Block Number</small>
+                                                <div id="kb1BlockNumber">--</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h6>Nội dung SBOM được công khai</h6>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="row mb-2">
+                                            <div class="col-md-4">
+                                                <small class="text-muted d-block">bomFormat</small>
+                                                <div id="kb1SbomFormat">--</div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <small class="text-muted d-block">specVersion</small>
+                                                <div id="kb1SbomVersion">--</div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <small class="text-muted d-block">Số lượng thành phần</small>
+                                                <div id="kb1ComponentCount">--</div>
+                                            </div>
+                                        </div>
+                                        <div style="max-height: 350px; overflow-y: auto;">
+                                            <table class="table table-sm table-striped mt-2">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Name</th>
+                                                        <th>Version</th>
+                                                        <th>Supplier</th>
+                                                        <th>License</th>
+                                                        <th>PURL</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="kb1ComponentsTable"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 4: Scenario 2 - Selective Disclosure -->
+                        <div class="tab-pane fade" id="content-kb2" role="tabpanel">
+                            <h5 class="mb-4">Kịch bản 2 - Selective Disclosure</h5>
+                            <p class="text-muted mb-4">NCC chỉ tiết lộ một số thuộc tính SBOM cho bên mua. Bên mua xác minh tính toàn vẹn bằng Merkle proof mà không cần biết toàn bộ SBOM.</p>
+
+                            <!-- Step 1: NCC selects attributes -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <strong>Bước 1 — Phía NCC (Nhà cung cấp)</strong>
+                                </div>
+                                <div class="card-body">
+                                    <p class="text-muted mb-2">NCC có toàn bộ SBOM. Chọn các thuộc tính muốn tiết lộ cho bên mua:</p>
+                                    <div id="kb2AttributeList" class="mb-3" style="max-height: 300px; overflow-y: auto;">
+                                        <small class="text-muted">Đang tải dữ liệu...</small>
+                                    </div>
+                                    <button class="btn btn-primary" id="btnSelectiveDisclosure">Tiết lộ các thuộc tính đã chọn</button>
+                                </div>
+                            </div>
+
+                            <div id="kb2ResultPanel" style="display: none;">
+                                <!-- Step 2: Side-by-side view -->
+                                <div class="row mb-4">
+                                    <!-- NCC view (full SBOM, highlighted) -->
+                                    <div class="col-md-6">
+                                        <div class="card h-100">
+                                            <div class="card-header bg-primary text-white">
+                                                <strong>Góc nhìn NCC</strong>
+                                                <small class="d-block">NCC thấy toàn bộ SBOM</small>
+                                            </div>
+                                            <div class="card-body p-0">
+                                                <div style="max-height: 400px; overflow-y: auto;">
+                                                    <table class="table table-sm mb-0">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Component</th>
+                                                                <th>Thuộc tính</th>
+                                                                <th>Giá trị</th>
+                                                                <th>Tiết lộ?</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="kb2VendorTable"></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Buyer view (only disclosed attributes) -->
+                                    <div class="col-md-6">
+                                        <div class="card h-100">
+                                            <div class="card-header" style="background-color: #198754; color: white;">
+                                                <strong>Góc nhìn bên mua</strong>
+                                                <small class="d-block">Bên mua chỉ thấy các thuộc tính được tiết lộ</small>
+                                            </div>
+                                            <div class="card-body p-0">
+                                                <div style="max-height: 400px; overflow-y: auto;">
+                                                    <table class="table table-sm mb-0">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Component</th>
+                                                                <th>Thuộc tính</th>
+                                                                <th>Giá trị</th>
+                                                                <th>Xác minh</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="kb2BuyerTable"></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Step 3: Merkle proof details -->
+                                <div class="card">
+                                    <div class="card-header">
+                                        <strong>Bước 2 — Xác minh Merkle Proof</strong>
+                                        <small class="d-block text-muted">Bên mua dùng Merkle root (on-chain) để xác minh từng thuộc tính được tiết lộ</small>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">Merkle Root (on-chain)</small>
+                                                <div class="monospace text-sm" id="kb2MerkleRoot">--</div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <small class="text-muted d-block">Tổng thuộc tính</small>
+                                                <div id="kb2TotalAttrs">--</div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <small class="text-muted d-block">Được tiết lộ</small>
+                                                <div id="kb2SelectedAttrs">--</div>
+                                            </div>
+                                        </div>
+                                        <div id="kb2ProofsContainer"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 5: Scenario 3 - ZKP Need-to-Know -->
+                        <div class="tab-pane fade" id="content-kb3" role="tabpanel">
+                            <h5 class="mb-4">Kịch bản 3 - ZKP Need-to-Know</h5>
+                            <p class="text-muted mb-4">NCC chứng minh sự có mặt / vắng mặt của component mà không tiết lộ SBOM.</p>
+
+                            <div class="mb-4">
+                                <h6>Bước 1: Khởi tạo ZKP Commitment</h6>
+                                <button class="btn btn-primary btn-sm" id="btnZKPInit">Khởi tạo ZKP commitment</button>
+                                <div id="kb3InitResult" style="display: none;" class="mt-2">
+                                    <small class="text-muted d-block">ZKP Public Key</small>
+                                    <div class="monospace text-sm" id="kb3PublicKey">--</div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <h6>Bước 2: Truy vấn ZKP</h6>
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Component Name</label>
+                                        <input type="text" class="form-control form-control-sm" id="kb3ComponentName" placeholder="vd: openssl">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Version</label>
+                                        <input type="text" class="form-control form-control-sm" id="kb3ComponentVersion" placeholder="vd: 3.0.8">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Loại truy vấn</label>
+                                        <select class="form-select form-select-sm" id="kb3QueryType">
+                                            <option value="presence">Có mặt (Presence)</option>
+                                            <option value="absence">Vắng mặt (Absence)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary" id="btnZKPQuery">Gửi truy vấn ZKP</button>
+                            </div>
+
+                            <div id="kb3ResultPanel" style="display: none;">
+                                <h6>Kết quả ZKP</h6>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">Query</small>
+                                                <div id="kb3Query">--</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">Assertion</small>
+                                                <div class="fs-5 fw-bold" id="kb3Assertion">--</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row mb-3">
+                                            <div class="col-md-12">
+                                                <small class="text-muted d-block">Cryptographic Proof Valid</small>
+                                                <div id="kb3ProofValid">--</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">R (truncated)</small>
+                                                <div class="monospace text-sm" id="kb3ProofR">--</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">s (truncated)</small>
+                                                <div class="monospace text-sm" id="kb3ProofS">--</div>
+                                            </div>
+                                        </div>
+
+                                        <div id="kb3ErrorMessage" style="display: none;" class="alert alert-danger mt-3"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Register DID -->
+    <div class="modal fade" id="registerDIDModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h6 class="modal-title">Đăng ký DID mới</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">DID</label>
+                        <input type="text" class="form-control form-control-sm" id="modalDID" placeholder="did:example:123456">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Public Key</label>
+                        <textarea class="form-control form-control-sm" id="modalPublicKey" rows="3" placeholder="Public key (hex)"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <select class="form-select form-select-sm" id="modalRole">
+                            <option value="vendor">Vendor</option>
+                            <option value="buyer">Buyer</option>
+                            <option value="auditor">Auditor</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tài khoản gửi</label>
+                        <select class="form-select form-select-sm" id="modalFromAccount">
+                            <option>Đang tải tài khoản...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-info btn-sm me-auto" id="btnAutoFillDID">Tự động điền</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnSubmitDID">Đăng ký</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Issue Eligibility VC -->
+    <div class="modal fade" id="issueVCModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h6 class="modal-title">Cấp Eligibility VC</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">VC ID</label>
+                        <input type="text" class="form-control form-control-sm" id="modalVCID" placeholder="vc-001">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Issuer DID</label>
+                        <input type="text" class="form-control form-control-sm" id="modalIssuerDID" placeholder="did:example:issuer">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Subject DID</label>
+                        <input type="text" class="form-control form-control-sm" id="modalSubjectDID" placeholder="did:example:subject">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tiêu chuẩn (phân tách bằng dấu phẩy)</label>
+                        <input type="text" class="form-control form-control-sm" id="modalStandards" placeholder="ISO 27001, NIST">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tài khoản gửi</label>
+                        <select class="form-select form-select-sm" id="modalVCFromAccount">
+                            <option>Đang tải tài khoản...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-info btn-sm me-auto" id="btnAutoFillVC">Tự động điền</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnSubmitVC">Cấp chứng chỉ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- App JS -->
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

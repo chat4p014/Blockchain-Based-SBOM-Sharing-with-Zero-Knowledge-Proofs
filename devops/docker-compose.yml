@@ -1,0 +1,111 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: blockscout-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: blockscout
+      POSTGRES_PASSWORD: blockscout
+      POSTGRES_DB: blockscout
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blockscout"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    image: blockscout/blockscout:6.10.1
+    container_name: blockscout-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # ── Database ──────────────────────────────────────────────
+      DATABASE_URL: postgresql://blockscout:blockscout@db:5432/blockscout
+
+      # ── Ganache connection ────────────────────────────────────
+      ETHEREUM_JSONRPC_VARIANT: geth
+      ETHEREUM_JSONRPC_HTTP_URL: http://172.17.0.1:8545
+      ETHEREUM_JSONRPC_WS_URL: ws://172.17.0.1:8545
+      ETHEREUM_JSONRPC_TRACE_URL: http://172.17.0.1:8545
+
+      # ── Indexer settings (disable unsupported Ganache features) ─
+      INDEXER_DISABLE_PENDING_TRANSACTIONS_FETCHER: "true"
+      INDEXER_DISABLE_INTERNAL_TRANSACTIONS_FETCHER: "true"
+      INDEXER_DISABLE_TOKEN_INSTANCE_REALTIME_FETCHER: "true"
+      INDEXER_DISABLE_TOKEN_INSTANCE_RETRY_FETCHER: "true"
+      INDEXER_DISABLE_TOKEN_INSTANCE_SANITIZE_FETCHER: "true"
+      INDEXER_DISABLE_CATALOGED_TOKEN_UPDATER_FETCHER: "true"
+      INDEXER_DISABLE_EMPTY_BLOCKS_SANITIZER: "true"
+      INDEXER_DISABLE_WITHDRAWALS_FETCHER: "true"
+      INDEXER_DISABLE_BEACON_BLOB_FETCHER: "true"
+      BLOCK_TRANSFORMER: base
+      FIRST_BLOCK: "0"
+      LAST_BLOCK: ""
+      TRACE_FIRST_BLOCK: ""
+      TRACE_LAST_BLOCK: ""
+
+      # ── Network display ──────────────────────────────────────
+      NETWORK: "SBOM-Chain"
+      SUBNETWORK: "Ganache Local"
+      CHAIN_ID: "1337"
+      COIN: ETH
+      COIN_NAME: ETH
+
+      # ── API ───────────────────────────────────────────────────
+      API_V2_ENABLED: "true"
+      BLOCKSCOUT_HOST: localhost
+      BLOCKSCOUT_PROTOCOL: http
+      PORT: 4000
+
+      # ── Performance tuning for local dev ─────────────────────
+      POOL_SIZE: 10
+      ECTO_USE_SSL: "false"
+      HEART_BEAT_TIMEOUT: 60
+      INDEXER_MEMORY_LIMIT: "1g"
+
+      # ── Misc ──────────────────────────────────────────────────
+      FETCH_REWARDS_WAY: manual
+      SHOW_TXS_CHART: "true"
+      DISABLE_EXCHANGE_RATES: "true"
+      DISABLE_KNOWN_TOKENS: "true"
+      SECRET_KEY_BASE: "[Insert key here]"
+    ports:
+      - "4000:4000"
+    command: >
+      sh -c "bin/blockscout eval 'Elixir.Explorer.ReleaseTasks.create_and_migrate()' && bin/blockscout start"
+
+  frontend:
+    image: ghcr.io/blockscout/frontend:v1.38.0
+    container_name: blockscout-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_APP_HOST: 192.168.68.40
+      NEXT_PUBLIC_APP_PORT: "3000"
+      NEXT_PUBLIC_APP_PROTOCOL: http
+      NEXT_PUBLIC_API_HOST: 192.168.68.40
+      NEXT_PUBLIC_API_PORT: "4000"
+      NEXT_PUBLIC_API_PROTOCOL: http
+      NEXT_PUBLIC_API_WEBSOCKET_PROTOCOL: ws
+      NEXT_PUBLIC_NETWORK_NAME: "SBOM-Chain"
+      NEXT_PUBLIC_NETWORK_SHORT_NAME: "SBOM"
+      NEXT_PUBLIC_NETWORK_ID: "1337"
+      NEXT_PUBLIC_NETWORK_CURRENCY_NAME: ETH
+      NEXT_PUBLIC_NETWORK_CURRENCY_SYMBOL: ETH
+      NEXT_PUBLIC_NETWORK_CURRENCY_DECIMALS: "18"
+      NEXT_PUBLIC_IS_TESTNET: "true"
+      NEXT_PUBLIC_HOMEPAGE_CHARTS: "['daily_txs']"
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

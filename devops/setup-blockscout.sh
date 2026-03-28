@@ -1,5 +1,15 @@
 #!/usr/bin/env bash
-
+# ============================================================================
+#  setup-blockscout.sh
+#  Install and connect Blockscout explorer to local Ganache (port 8545).
+#
+#  Usage:
+#    ./setup-blockscout.sh          # start everything
+#    ./setup-blockscout.sh stop     # tear down containers
+#    ./setup-blockscout.sh reset    # destroy volumes and restart fresh
+#    ./setup-blockscout.sh logs     # tail Blockscout logs
+#    ./setup-blockscout.sh status   # show running containers
+# ============================================================================
 
 set -euo pipefail
 
@@ -19,7 +29,7 @@ ok()    { echo -e "${GREEN}[OK]${NC}    $*"; }
 warn()  { echo -e "${YELLOW}[WARN]${NC}  $*"; }
 err()   { echo -e "${RED}[ERROR]${NC} $*"; exit 1; }
 
-# ── Pre-run checks
+# ── Pre-flight checks ──────────────────────────────────────────────────────
 
 check_docker() {
     if ! command -v docker &>/dev/null; then
@@ -64,7 +74,7 @@ check_ganache() {
     fi
 }
 
-# ── Commands
+# ── Commands ────────────────────────────────────────────────────────────────
 
 cmd_start() {
     info "Starting Blockscout + PostgreSQL..."
@@ -106,7 +116,7 @@ cmd_status() {
     $COMPOSE_CMD -f "$COMPOSE_FILE" -p "$PROJECT_NAME" ps
 }
 
-# ── Main
+# ── Main ────────────────────────────────────────────────────────────────────
 
 main() {
     local action="${1:-start}"

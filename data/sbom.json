@@ -1,0 +1,191 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "serialNumber": "urn:uuid:9a33c9bf-0852-4953-a8c2-7654b8fc9059",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-03-28T14:43:06.575725Z",
+    "tools": [
+      {
+        "vendor": "SBOM Demo",
+        "name": "sbom-generator",
+        "version": "1.0.0"
+      }
+    ],
+    "authors": [
+      {
+        "name": "ACME Corporation",
+        "email": "security@acme.local"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "name": "SecureApp",
+      "version": "2.1"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "openssl",
+      "version": "3.0.8",
+      "supplier": {
+        "name": "OpenSSL Project",
+        "url": [
+          "https://www.openssl.org/"
+        ]
+      },
+      "group": "crypto",
+      "purl": "pkg:generic/openssl@3.0.8",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6a3f0ecc8041a2fb10c38d10850137724eabb493b38a8d4334380cdb84e2e074"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "log4j-core",
+      "version": "2.17.1",
+      "supplier": {
+        "name": "Apache Foundation",
+        "url": [
+          "https://logging.apache.org/log4j/"
+        ]
+      },
+      "group": "org.apache.logging.log4j",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.17.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0d5e6f5b83fc786dc65d5c11c2d7e6bfc96d1a028e1c4a44be8f163ff2ddbba4"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "name": "spring-boot-starter-web",
+      "version": "3.1.0",
+      "supplier": {
+        "name": "Spring Community",
+        "url": [
+          "https://spring.io/"
+        ]
+      },
+      "group": "org.springframework.boot",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-web@3.1.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d65760bf7526348fe1f518e5e6420fae4ab905206c6e1bd9e38f18fb917d1963"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jackson-databind",
+      "version": "2.15.2",
+      "supplier": {
+        "name": "FasterXML",
+        "url": [
+          "https://github.com/FasterXML/jackson"
+        ]
+      },
+      "group": "com.fasterxml.jackson.core",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.15.2",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1b440839ed9631ab9a4c67c7ddf43854226bb6aa304fdc0d2b1562796d31f6c8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "postgresql-jdbc",
+      "version": "42.6.0",
+      "supplier": {
+        "name": "PostgreSQL Development Team",
+        "url": [
+          "https://jdbc.postgresql.org/"
+        ]
+      },
+      "group": "org.postgresql",
+      "purl": "pkg:maven/org.postgresql/postgresql@42.6.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-2-Clause",
+            "url": "https://opensource.org/licenses/BSD-2-Clause"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4275650729a0db9b698bf0afc70e2bb538e0a2520ee8ed5df6e946abe9edc3b5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "guava",
+      "version": "32.1.2-jre",
+      "supplier": {
+        "name": "Google",
+        "url": [
+          "https://github.com/google/guava"
+        ]
+      },
+      "group": "com.google.guava",
+      "purl": "pkg:maven/com.google.guava/guava@32.1.2-jre",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "48e05db35dc74e45fd3af4d08ea2870f3f1f0c0c4384659a4784b9493ef03fb8"
+        }
+      ]
+    }
+  ]
+}

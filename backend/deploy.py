@@ -8,7 +8,9 @@ Supports two compilation methods:
   1. System solc (for ARM Linux, Mac, etc.) -- uses `solc` from PATH
   2. py-solc-x (for x86_64) -- downloads solc binary automatically
 
-If py-solc-x fails (e.g. on ARM - RasPI), install solc via cask or manual compile from source code.
+If py-solc-x fails (e.g. on ARM), install solc via your package manager:
+  sudo add-apt-repository ppa:ethereum/ethereum
+  sudo apt install solc
 """
 
 import json

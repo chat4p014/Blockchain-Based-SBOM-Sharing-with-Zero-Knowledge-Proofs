@@ -598,6 +598,7 @@ def api_scenario_selective_disclosure():
             proofs.append({
                 'attributeIndex': idx,
                 'attributeData': leaf_data,
+                'leafHash': merkle_tree.leaf_hashes[idx],
                 'proof': [(sibling, direction) for sibling, direction in proof],
                 'verified': merkle_tree.verify_proof(leaf_data, proof, merkle_tree.root)
             })

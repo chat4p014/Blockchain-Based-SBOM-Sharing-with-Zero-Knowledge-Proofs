@@ -1,0 +1,146 @@
+{
+  "dids": [
+    {
+      "did": "did:demo:vendor1",
+      "publicKey": "b75d77aa968fd837edc36e93b489f4a795a5cba11fa044f480640c272997c18f",
+      "role": "vendor",
+      "txHash": "53ef1f57340e6e553cf8fd22dcbf19b5d163bb9a5cf2d41d2dd32ea09271863c",
+      "blockNumber": 25,
+      "gasUsed": 28815
+    },
+    {
+      "did": "did:demo:buyer1",
+      "publicKey": "745300d63e8543b3f03c8b9cc4ae8ea4ca0ba0f02eaa43c287fb5a6ebba9e533",
+      "role": "buyer",
+      "txHash": "4f5e9103ddf6c0be78eaade280d454886036bf5e6e40ae7665029d2c5f8e824f",
+      "blockNumber": 26,
+      "gasUsed": 28791
+    },
+    {
+      "did": "did:demo:vendor1",
+      "publicKey": "fb1a7cd6ba57d508c04c32516886177eab13005713cddd237123ca6679335f7b",
+      "role": "vendor",
+      "txHash": "6d191d25da8bf198dff5c4132b2ba44fc3ed8a61a7e34ca40ab6bcdc086f6905",
+      "blockNumber": 1,
+      "gasUsed": 23448
+    },
+    {
+      "did": "did:demo:buyer1",
+      "publicKey": "6351483b01cf696b92c948344c30e1f94dd9304809764dbf15be92c2209672d6",
+      "role": "buyer",
+      "txHash": "0b2fd931d5c679f08b4015f05c321ed93a7457f182fbc3a81e45a1340e37d6e2",
+      "blockNumber": 2,
+      "gasUsed": 23424
+    },
+    {
+      "did": "did:demo:auditor3",
+      "publicKey": "d3075a3bd5a21eac7eafc8b0c68464cba7e8f7602280d114bca132897a640ebc",
+      "role": "auditor",
+      "txHash": "7d0c4f11685e47e0bba170861ddc2995015fb8638662514d0955102b91b5af4d",
+      "blockNumber": 6
+    },
+    {
+      "did": "did:demo:vendor1",
+      "publicKey": "fa3fc68f2c19e6e5acfa00bc4226dc94fa3710ca3e81206661a8915d1e38b468",
+      "role": "vendor",
+      "txHash": "4fabfeee0c151df9aeda5866a219419160e9e9120417125025f5649b0b40b038",
+      "blockNumber": 11,
+      "gasUsed": 23448
+    },
+    {
+      "did": "did:demo:buyer1",
+      "publicKey": "8ff8b89d00271dfda6dc0d8c38c39efc8b5e70d13c9f757da5813bd6cf7ba634",
+      "role": "buyer",
+      "txHash": "b556d87d3dd66e95803345760e25a3abffd73dab2e94e35dadea81f26ff87c54",
+      "blockNumber": 12,
+      "gasUsed": 23424
+    }
+  ],
+  "vcs": [
+    {
+      "vcId": "vc-elig-demo-1774262563",
+      "issuerDID": "did:demo:vendor1",
+      "subjectDID": "did:demo:buyer1",
+      "type": "Eligibility",
+      "standards": "ISO 27001, NIST SP 800-218",
+      "txHash": "4b3755567f9a4b10d5c6c9cc9d5728de1a202d6292778c2a9980cca0ecca9c20",
+      "blockNumber": 27
+    },
+    {
+      "vcId": "vc-elig-demo-1774289980",
+      "issuerDID": "did:demo:vendor1",
+      "subjectDID": "did:demo:buyer1",
+      "type": "Eligibility",
+      "standards": "ISO 27001, NIST SP 800-218",
+      "txHash": "a0f2688fe49230284ef2b163a828a39d936f7093c10b1090ab30a803fc79731e",
+      "blockNumber": 3
+    },
+    {
+      "vcId": "vc-elig-demo-1774708939",
+      "issuerDID": "did:demo:vendor1",
+      "subjectDID": "did:demo:buyer1",
+      "type": "Eligibility",
+      "standards": "ISO 27001, NIST SP 800-218",
+      "txHash": "6c87588a36cdfd83877fe49b99007a95be3e70741f8535f5ad8ee25a23b6161a",
+      "blockNumber": 13
+    }
+  ],
+  "sbomVCs": [
+    {
+      "vcId": "vc-full-1774262568086",
+      "issuerDID": "did:example:vendor",
+      "disclosureType": "full",
+      "sbomHash": "bc01186ac5a91917c1c134e9a7daa6c718e660d67993c81b184dc85499afa568",
+      "txHash": "a32ea61913c79e23a4223e8dc913d17779f9f369ac8932c1e2fe1a589b12b82d",
+      "blockNumber": 28
+    },
+    {
+      "vcId": "vc-full-1774265029351",
+      "issuerDID": "did:example:vendor",
+      "disclosureType": "full",
+      "sbomHash": "c355c4e56a55c385741350ff3b3574aba12a9a077824e3a6057290e4a5dbaab8",
+      "txHash": "53f1e0c1408286b47e21ae9d77a1b729addb25bae4f19944004a8726fa72f1c2",
+      "blockNumber": 31
+    },
+    {
+      "vcId": "vc-full-1774271256002",
+      "issuerDID": "did:example:vendor",
+      "disclosureType": "full",
+      "sbomHash": "c355c4e56a55c385741350ff3b3574aba12a9a077824e3a6057290e4a5dbaab8",
+      "txHash": "e0e70215886b35c4bebe564fcadd0a27cc254109fd57ba0b808c08457942b7f4",
+      "blockNumber": 34
+    },
+    {
+      "vcId": "vc-full-1774289984682",
+      "issuerDID": "did:example:vendor",
+      "disclosureType": "full",
+      "sbomHash": "9710d313bd112e2935ef48f1b4e7a49e468c907eb616abf787b696e454cfbefa",
+      "txHash": "b6fc0332256e6ff25dad047ba7474273606e3448b592f5bdee181ed88298b1e2",
+      "blockNumber": 4
+    },
+    {
+      "vcId": "vc-full-1774584748284",
+      "issuerDID": "did:example:vendor",
+      "disclosureType": "full",
+      "sbomHash": "9710d313bd112e2935ef48f1b4e7a49e468c907eb616abf787b696e454cfbefa",
+      "txHash": "686348a1bd9288f60da44502adcb815db82b56d786ff07ee14712ab39c1dcb5d",
+      "blockNumber": 7
+    },
+    {
+      "vcId": "vc-full-1774706020212",
+      "issuerDID": "did:example:vendor",
+      "disclosureType": "full",
+      "sbomHash": "9710d313bd112e2935ef48f1b4e7a49e468c907eb616abf787b696e454cfbefa",
+      "txHash": "ef0a8e33c6d11bbb4a5fc4bc7d552cd6410da08abd4e5c3ebe9bb568c32ec527",
+      "blockNumber": 8
+    },
+    {
+      "vcId": "vc-full-1774708998902",
+      "issuerDID": "did:example:vendor",
+      "disclosureType": "full",
+      "sbomHash": "76d8ff1330801d80e993871a519d8fa353c0a8df442bfcf02eca1297dbd1990a",
+      "txHash": "9746fd8bffdaeaabf1ec11a7d7b8a51c3bfe50182bd24ed581a8ae778e13e4b6",
+      "blockNumber": 14
+    }
+  ]
+}

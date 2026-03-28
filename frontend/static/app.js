@@ -18,6 +18,11 @@ let issuedVCs = [];
 
 function formatHash(hash) {
     if (!hash || hash === '--') return hash;
+    return hash;
+}
+
+function formatHashShort(hash) {
+    if (!hash || hash === '--') return hash;
     if (hash.length <= 16) return hash;
     return hash.substring(0, 10) + '...' + hash.slice(-6);
 }
@@ -142,7 +147,7 @@ function loadRecentBlocks(chainData) {
                     <small class="fw-bold">Block ${block.number || block.block_number}</small>
                     <small class="text-muted">${block.tx_count || 0} tx</small>
                 </div>
-                <small class="monospace text-sm d-block text-truncate">${formatHash(block.hash)}</small>
+                <small class="monospace text-sm d-block" style="word-break:break-all;">${block.hash}</small>
                 <small class="text-muted d-block">${formatTimestamp(block.timestamp)}</small>
             </div>
         `;
@@ -160,7 +165,7 @@ function loadAccountDropdowns() {
         accounts.forEach((account, idx) => {
             const option = document.createElement('option');
             option.value = account;
-            option.textContent = `Account ${idx}: ${formatHash(account)}`;
+            option.textContent = `Account ${idx}: ${formatHashShort(account)}`;
             dropdown.appendChild(option);
         });
     });
@@ -320,7 +325,7 @@ function setupDIDRegistry() {
             resultPanel.innerHTML = `
                 <div class="alert alert-success">
                     <strong>DID đăng ký thành công</strong><br>
-                    <small>Tx Hash: ${formatHash(result.txHash)}</small><br>
+                    <small>Tx Hash: <span class="monospace text-break">${result.txHash}</span></small><br>
                     <small>Block: ${result.blockNumber}</small><br>
                     <small>Gas: ${result.gasUsed}</small>
                 </div>
@@ -355,7 +360,7 @@ function updateDIDRegistry() {
             <tr>
                 <td><small>${did}</small></td>
                 <td>${value.role}</td>
-                <td><small class="monospace text-sm">${formatHash(value.publicKey || '0x...')}</small></td>
+                <td><small class="monospace text-sm text-break">${value.publicKey || '0x...'}</small></td>
                 <td><span class="status-badge status-success">Active</span></td>
             </tr>
         `;
@@ -405,7 +410,7 @@ function setupVCRegistry() {
             resultPanel.innerHTML = `
                 <div class="alert alert-success">
                     <strong>VC cấp thành công</strong><br>
-                    <small>Tx Hash: ${formatHash(result.txHash)}</small><br>
+                    <small>Tx Hash: <span class="monospace text-break">${result.txHash}</span></small><br>
                     <small>Block: ${result.blockNumber}</small><br>
                     <small>Gas: ${result.gasUsed}</small>
                 </div>
@@ -441,8 +446,8 @@ function updateVCRegistry() {
         html += `
             <tr>
                 <td><small>${vc.vcId}</small></td>
-                <td><small>${formatHash(vc.issuerDID)}</small></td>
-                <td><small>${formatHash(vc.subjectDID)}</small></td>
+                <td><small>${vc.issuerDID}</small></td>
+                <td><small>${vc.subjectDID}</small></td>
                 <td>${vc.type}</td>
             </tr>
         `;
@@ -474,7 +479,7 @@ async function generateDemoDIDs() {
 
         const resultPanel = document.getElementById('registryResultPanel');
         let didsHtml = result.dids.map((d) =>
-            `<small>${d.did} (${d.role}) - Tx: ${formatHash(d.txHash)}</small>`
+            `<small>${d.did} (${d.role}) - Tx: <span class="monospace text-break">${d.txHash}</span></small>`
         ).join('<br>');
 
         resultPanel.innerHTML = `
@@ -519,7 +524,7 @@ async function generateDemoVC() {
                 <small>Issuer: ${result.issuerDID}</small><br>
                 <small>Subject: ${result.subjectDID}</small><br>
                 <small>Standards: ${result.standards}</small><br>
-                <small>Tx Hash: ${formatHash(result.txHash)}</small>
+                <small>Tx Hash: <span class="monospace text-break">${result.txHash}</span></small>
             </div>
         `;
         resultPanel.style.display = 'block';
@@ -571,7 +576,11 @@ function setupAutoFillVC() {
 // Scenario 1: Full Disclosure (Tab 3)
 // ============================================================================
 
+// Store scenario 1 result for buyer verification step
+let kb1Result = null;
+
 function setupFullDisclosure() {
+    // Vendor action: publish SBOM VC
     document.getElementById('btnFullDisclosure').addEventListener('click', async () => {
         disableButton('btnFullDisclosure', true);
 
@@ -583,19 +592,15 @@ function setupFullDisclosure() {
                 body: JSON.stringify({ vcId }),
             });
 
-            const isMatch = result.hashMatch;
-            const matchStatus = isMatch ? '[OK] Hợp lệ' : '[ERROR] Không hợp lệ';
-            const matchClass = isMatch ? 'match-yes' : 'match-no';
+            kb1Result = result;
 
-            document.getElementById('kb1ResultPanel').style.display = 'block';
-            document.getElementById('kb1ComputedHash').textContent = formatHash(result.sbomHash);
-            document.getElementById('kb1OnChainHash').textContent = formatHash(result.onChainHash);
-            document.getElementById('kb1MatchStatus').innerHTML =
-                `<span class="${matchClass}">${matchStatus}</span>`;
-            document.getElementById('kb1TxHash').textContent = formatHash(result.txHash || '--');
+            // Show Vendor result section
+            document.getElementById('kb1VendorResult').style.display = 'block';
+            document.getElementById('kb1ComputedHash').textContent = result.sbomHash || '--';
+            document.getElementById('kb1TxHash').textContent = result.txHash || '--';
             document.getElementById('kb1BlockNumber').textContent = result.blockNumber || '--';
 
-            // Display full SBOM content
+            // Display SBOM content in Vendor section
             if (result.sbom) {
                 document.getElementById('kb1SbomFormat').textContent = result.sbom.bomFormat || '--';
                 document.getElementById('kb1SbomVersion').textContent = result.sbom.specVersion || '--';
@@ -620,13 +625,35 @@ function setupFullDisclosure() {
                     tableHtml || '<tr><td colspan="5" class="text-muted">Không có thành phần</td></tr>';
             }
 
-            // Refresh chain info
+            // Show Buyer section with hashes pre-filled, but verification not yet done
+            document.getElementById('kb1BuyerSection').style.display = 'block';
+            document.getElementById('kb1BuyerComputedHash').textContent = result.sbomHash || '--';
+            document.getElementById('kb1OnChainHash').textContent = result.onChainHash || '--';
+            document.getElementById('kb1VerifyResult').style.display = 'none';
+
             loadChainInfo();
         } catch (error) {
-            showError(error.message, 'kb1ResultPanel');
+            document.getElementById('kb1VendorResult').style.display = 'block';
+            document.getElementById('kb1VendorResult').innerHTML =
+                `<div class="alert alert-danger">Lỗi: ${error.message}</div>`;
         } finally {
             disableButton('btnFullDisclosure', false);
         }
+    });
+
+    // Buyer action: verify hash
+    document.getElementById('btnKb1Verify').addEventListener('click', () => {
+        if (!kb1Result) return;
+
+        const isMatch = kb1Result.hashMatch;
+        const matchStatus = isMatch
+            ? '[OK] Hợp lệ — Hash khớp, SBOM chưa bị chỉnh sửa'
+            : '[ERROR] Không hợp lệ — Hash không khớp, SBOM có thể đã bị thay đổi';
+        const matchClass = isMatch ? 'match-yes' : 'match-no';
+
+        document.getElementById('kb1VerifyResult').style.display = 'block';
+        document.getElementById('kb1MatchStatus').innerHTML =
+            `<span class="${matchClass}">${matchStatus}</span>`;
     });
 }
 
@@ -691,7 +718,11 @@ async function loadSelectiveDisclosureAttributes() {
     document.getElementById('kb2AttributeList').innerHTML = html;
 }
 
+// Store scenario 2 result for buyer verification step
+let kb2Result = null;
+
 function setupSelectiveDisclosure() {
+    // Vendor action: disclose selected attributes
     document.getElementById('btnSelectiveDisclosure').addEventListener('click', async () => {
         const checkboxes = document.querySelectorAll('.kb2-attr-checkbox:checked');
         const indices = Array.from(checkboxes).map((cb) => parseInt(cb.value));
@@ -711,16 +742,13 @@ function setupSelectiveDisclosure() {
                 body: JSON.stringify({ vcId, attributeIndices: indices }),
             });
 
-            // --- NCC (Vendor) table: full SBOM, with disclosure markers ---
-            let vendorHtml = '';
-            let buyerHtml = '';
-            const proofMap = {};
-            (result.proofs || []).forEach((p) => { proofMap[p.attributeIndex] = p; });
+            kb2Result = result;
 
+            // --- Vendor table: full SBOM with disclosure markers ---
+            let vendorHtml = '';
             (result.allAttributes || []).forEach((attr) => {
                 const disclosed = attr.disclosed;
                 const bgClass = disclosed ? 'style="background-color: #d4edda;"' : '';
-
                 vendorHtml += `
                     <tr ${bgClass}>
                         <td><small>${attr.component}</small></td>
@@ -731,80 +759,39 @@ function setupSelectiveDisclosure() {
                             : '<span class="badge bg-secondary">Ẩn</span>'}</td>
                     </tr>
                 `;
-
-                if (disclosed) {
-                    const proof = proofMap[attr.index];
-                    const verified = proof?.verified;
-                    buyerHtml += `
-                        <tr>
-                            <td><small>${attr.component}</small></td>
-                            <td><small>${attr.field}</small></td>
-                            <td><small>${attr.value}</small></td>
-                            <td>${verified
-                                ? '<span class="valid-proof">[OK]</span>'
-                                : '<span class="invalid-proof">[ERROR]</span>'}</td>
-                        </tr>
-                    `;
-                } else {
-                    buyerHtml += `
-                        <tr style="background-color: #f0f0f0;">
-                            <td><small class="text-muted">${attr.component}</small></td>
-                            <td><small class="text-muted">${attr.field}</small></td>
-                            <td><small class="text-muted">******</small></td>
-                            <td><span class="badge bg-dark">Không được tiết lộ</span></td>
-                        </tr>
-                    `;
-                }
             });
-
             document.getElementById('kb2VendorTable').innerHTML = vendorHtml;
+            document.getElementById('kb2ResultPanel').style.display = 'block';
+
+            // --- Buyer section: only show disclosed attributes (Buyer doesn't know hidden ones) ---
+            const proofMapInit = {};
+            (result.proofs || []).forEach((p) => { proofMapInit[p.attributeIndex] = p; });
+
+            let buyerHtml = '';
+            (result.allAttributes || []).forEach((attr) => {
+                if (!attr.disclosed) return; // Buyer doesn't see undisclosed attributes at all
+                const proof = proofMapInit[attr.index];
+                const leafHash = proof?.leafHash || '--';
+                buyerHtml += `
+                    <tr>
+                        <td><small>${attr.component}</small></td>
+                        <td><small>${attr.field}</small></td>
+                        <td><small>${attr.value}</small></td>
+                        <td><small class="monospace text-break" style="font-size:0.75rem;">${leafHash}</small></td>
+                    </tr>
+                `;
+            });
             document.getElementById('kb2BuyerTable').innerHTML = buyerHtml;
 
-            // --- Merkle info ---
-            document.getElementById('kb2MerkleRoot').textContent = formatHash(result.merkleRoot);
+            // Show Merkle info
+            document.getElementById('kb2MerkleRoot').textContent = result.merkleRoot || '--';
             document.getElementById('kb2TotalAttrs').textContent = result.totalAttributes;
             document.getElementById('kb2SelectedAttrs').textContent = result.selectedAttributes;
 
-            // --- Proof details ---
-            let proofsHtml = '';
-            (result.proofs || []).forEach((proof) => {
-                const isValid = proof.verified ? '[OK] Hợp lệ' : '[ERROR] Không hợp lệ';
-                const validClass = proof.verified ? 'valid-proof' : 'invalid-proof';
+            // Show buyer section, hide proof results until verify button clicked
+            document.getElementById('kb2BuyerSection').style.display = 'block';
+            document.getElementById('kb2ProofsContainer').style.display = 'none';
 
-                let attrDisplay = '';
-                try {
-                    const parsed = JSON.parse(proof.attributeData);
-                    const value = typeof parsed.value === 'object'
-                        ? (parsed.value?.name || JSON.stringify(parsed.value))
-                        : parsed.value;
-                    attrDisplay = `${parsed.component} / ${parsed.field}: ${value}`;
-                } catch { attrDisplay = proof.attributeData; }
-
-                let proofPathHtml = '';
-                (proof.proof || []).forEach((step, i) => {
-                    if (i < 3) {
-                        proofPathHtml += `<small class="monospace text-sm d-block">${step[1] === 'L' ? '← ' : '→ '}${formatHash(step[0])}</small>`;
-                    }
-                });
-                if ((proof.proof || []).length > 3) {
-                    proofPathHtml += `<small class="text-muted">... ${proof.proof.length - 3} bước nữa</small>`;
-                }
-
-                proofsHtml += `
-                    <div class="mb-2 p-2" style="background-color: #f8f9fa; border-radius: 4px;">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <strong>${attrDisplay}</strong>
-                            <span class="${validClass}">${isValid}</span>
-                        </div>
-                        <div><small class="text-muted">Merkle path (${proof.proof?.length || 0} bước):</small> ${proofPathHtml}</div>
-                    </div>
-                `;
-            });
-
-            document.getElementById('kb2ProofsContainer').innerHTML =
-                proofsHtml || '<small class="text-muted">Không có proofs</small>';
-
-            document.getElementById('kb2ResultPanel').style.display = 'block';
             loadChainInfo();
         } catch (error) {
             showError(error.message, 'kb2ResultPanel');
@@ -812,13 +799,81 @@ function setupSelectiveDisclosure() {
             disableButton('btnSelectiveDisclosure', false);
         }
     });
+
+    // Buyer action: verify Merkle proofs
+    document.getElementById('btnKb2Verify').addEventListener('click', () => {
+        if (!kb2Result) return;
+
+        const proofMap = {};
+        (kb2Result.proofs || []).forEach((p) => { proofMap[p.attributeIndex] = p; });
+
+        // Update buyer table with verification results (only disclosed rows)
+        let buyerHtml = '';
+        (kb2Result.allAttributes || []).forEach((attr) => {
+            if (!attr.disclosed) return;
+            const proof = proofMap[attr.index];
+            const verified = proof?.verified;
+            const leafHash = proof?.leafHash || '--';
+            buyerHtml += `
+                <tr>
+                    <td><small>${attr.component}</small></td>
+                    <td><small>${attr.field}</small></td>
+                    <td><small>${attr.value}</small></td>
+                    <td><small class="monospace text-break" style="font-size:0.75rem;">${leafHash}</small>
+                        <br>${verified
+                            ? '<span class="valid-proof">[OK] Hợp lệ</span>'
+                            : '<span class="invalid-proof">[ERROR] Không hợp lệ</span>'}</td>
+                </tr>
+            `;
+        });
+        document.getElementById('kb2BuyerTable').innerHTML = buyerHtml;
+
+        // Show proof details
+        let proofsHtml = '';
+        (kb2Result.proofs || []).forEach((proof) => {
+            const isValid = proof.verified ? '[OK] Hợp lệ' : '[ERROR] Không hợp lệ';
+            const validClass = proof.verified ? 'valid-proof' : 'invalid-proof';
+
+            let attrDisplay = '';
+            try {
+                const parsed = JSON.parse(proof.attributeData);
+                const value = typeof parsed.value === 'object'
+                    ? (parsed.value?.name || JSON.stringify(parsed.value))
+                    : parsed.value;
+                attrDisplay = `${parsed.component} / ${parsed.field}: ${value}`;
+            } catch { attrDisplay = proof.attributeData; }
+
+            let proofPathHtml = '';
+            (proof.proof || []).forEach((step) => {
+                proofPathHtml += `<small class="monospace text-sm d-block text-break">${step[1] === 'L' ? '← ' : '→ '}${step[0]}</small>`;
+            });
+
+            proofsHtml += `
+                <div class="mb-2 p-2" style="background-color: #f8f9fa; border-radius: 4px;">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong>${attrDisplay}</strong>
+                        <span class="${validClass}">${isValid}</span>
+                    </div>
+                    <div><small class="text-muted">Merkle path (${proof.proof?.length || 0} bước):</small> ${proofPathHtml}</div>
+                </div>
+            `;
+        });
+
+        document.getElementById('kb2ProofsContainer').innerHTML =
+            proofsHtml || '<small class="text-muted">Không có proofs</small>';
+        document.getElementById('kb2ProofsContainer').style.display = 'block';
+    });
 }
 
 // ============================================================================
 // Scenario 3: ZKP Need-to-Know (Tab 5)
 // ============================================================================
 
+// Store scenario 3 result for buyer verification step
+let kb3Result = null;
+
 function setupZKP() {
+    // Vendor action: init ZKP commitment
     document.getElementById('btnZKPInit').addEventListener('click', async () => {
         disableButton('btnZKPInit', true);
 
@@ -831,7 +886,7 @@ function setupZKP() {
             });
 
             document.getElementById('kb3InitResult').style.display = 'block';
-            document.getElementById('kb3PublicKey').textContent = formatHash(result.zkpPublicKey);
+            document.getElementById('kb3PublicKey').textContent = result.zkpPublicKey;
 
             // Enable query step
             document.getElementById('kb3ComponentName').disabled = false;
@@ -845,6 +900,7 @@ function setupZKP() {
         }
     });
 
+    // Buyer sends query -> Vendor creates proof
     document.getElementById('btnZKPQuery').addEventListener('click', async () => {
         const componentName = document.getElementById('kb3ComponentName').value.trim();
         const componentVersion = document.getElementById('kb3ComponentVersion').value.trim();
@@ -870,17 +926,19 @@ function setupZKP() {
                 }),
             });
 
-            const isValid = result.verification ? '[OK]' : '[ERROR]';
-            const validClass = result.verification ? 'valid-proof' : 'invalid-proof';
+            kb3Result = result;
 
+            // Show Vendor response (proof data)
             document.getElementById('kb3ResultPanel').style.display = 'block';
             document.getElementById('kb3Query').textContent = result.query || '--';
             document.getElementById('kb3Assertion').textContent = result.assertion || '--';
-            document.getElementById('kb3ProofValid').innerHTML =
-                `<span class="${validClass}">${isValid}</span>`;
-            document.getElementById('kb3ProofR').textContent = formatHash(result.proof?.R || '--');
-            document.getElementById('kb3ProofS').textContent = formatHash(result.proof?.s || '--');
+            document.getElementById('kb3ProofR').textContent = result.proof?.R || '--';
+            document.getElementById('kb3ProofS').textContent = result.proof?.s || '--';
             document.getElementById('kb3ErrorMessage').style.display = 'none';
+
+            // Show Buyer verify section, hide result until button clicked
+            document.getElementById('kb3BuyerSection').style.display = 'block';
+            document.getElementById('kb3VerifyResult').style.display = 'none';
         } catch (error) {
             document.getElementById('kb3ResultPanel').style.display = 'block';
             document.getElementById('kb3ErrorMessage').style.display = 'block';
@@ -888,6 +946,21 @@ function setupZKP() {
         } finally {
             disableButton('btnZKPQuery', false);
         }
+    });
+
+    // Buyer action: verify the Schnorr proof
+    document.getElementById('btnKb3Verify').addEventListener('click', () => {
+        if (!kb3Result) return;
+
+        const isValid = kb3Result.verification;
+        const validText = isValid
+            ? '[OK] Hợp lệ — Mệnh đề của Vendor được xác nhận đúng (g^s ≡ R · y^c mod p)'
+            : '[ERROR] Không hợp lệ — Proof không hợp lệ, mệnh đề của Vendor không được xác nhận';
+        const validClass = isValid ? 'valid-proof' : 'invalid-proof';
+
+        document.getElementById('kb3VerifyResult').style.display = 'block';
+        document.getElementById('kb3ProofValid').innerHTML =
+            `<span class="${validClass}">${validText}</span>`;
     });
 }
 

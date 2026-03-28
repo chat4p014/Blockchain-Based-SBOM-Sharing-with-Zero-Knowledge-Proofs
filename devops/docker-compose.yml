@@ -36,7 +36,7 @@ services:
       ETHEREUM_JSONRPC_WS_URL: ws://172.17.0.1:8545
       ETHEREUM_JSONRPC_TRACE_URL: http://172.17.0.1:8545
 
-      # ── Indexer settings (disable unsupported Ganache features) ─
+      # ── Indexer settings ──────────────────────────────────────
       INDEXER_DISABLE_PENDING_TRANSACTIONS_FETCHER: "true"
       INDEXER_DISABLE_INTERNAL_TRANSACTIONS_FETCHER: "true"
       INDEXER_DISABLE_TOKEN_INSTANCE_REALTIME_FETCHER: "true"
@@ -76,7 +76,7 @@ services:
       SHOW_TXS_CHART: "true"
       DISABLE_EXCHANGE_RATES: "true"
       DISABLE_KNOWN_TOKENS: "true"
-      SECRET_KEY_BASE: "[Insert key here]"
+      SECRET_KEY_BASE: "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgXk4=="
     ports:
       - "4000:4000"
     command: >
@@ -89,13 +89,13 @@ services:
     depends_on:
       - backend
     environment:
-      NEXT_PUBLIC_APP_HOST: 192.168.68.40
-      NEXT_PUBLIC_APP_PORT: "3000"
-      NEXT_PUBLIC_APP_PROTOCOL: http
-      NEXT_PUBLIC_API_HOST: 192.168.68.40
-      NEXT_PUBLIC_API_PORT: "4000"
-      NEXT_PUBLIC_API_PROTOCOL: http
-      NEXT_PUBLIC_API_WEBSOCKET_PROTOCOL: ws
+      NEXT_PUBLIC_APP_HOST: "explorer-e003.autopentest.co"
+      NEXT_PUBLIC_APP_PORT: "443"
+      NEXT_PUBLIC_APP_PROTOCOL: https
+      NEXT_PUBLIC_API_HOST: "explorer-backend-e003.autopentest.co"
+      NEXT_PUBLIC_API_PORT: "443"
+      NEXT_PUBLIC_API_PROTOCOL: https
+      NEXT_PUBLIC_API_WEBSOCKET_PROTOCOL: wss
       NEXT_PUBLIC_NETWORK_NAME: "SBOM-Chain"
       NEXT_PUBLIC_NETWORK_SHORT_NAME: "SBOM"
       NEXT_PUBLIC_NETWORK_ID: "1337"

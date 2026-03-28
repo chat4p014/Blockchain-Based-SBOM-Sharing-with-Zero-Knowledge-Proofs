@@ -48,7 +48,6 @@ BlockchainService   MerkleTree   SchnorrZKP
 
 - Python 3.8+
 - Node.js 16+ (for Ganache)
-- Docker & Docker Compose (for Blockscout explorer, optional)
 
 ## Setup
 
@@ -88,33 +87,6 @@ python app.py
 ```
 
 Open http://localhost:5000 in a browser.
-
-### 5. Blockscout Explorer (optional)
-
-Blockscout provides a web-based blockchain explorer for browsing blocks, transactions, and deployed contracts on Ganache.
-
-**Quick start:**
-
-```bash
-cd devops
-./setup-blockscout.sh
-```
-
-Once running:
-- Explorer UI: http://localhost:3000
-- Backend API: http://localhost:4000/api/v2
-
-**Management commands:**
-
-| Command | Description |
-|---|---|
-| `./setup-blockscout.sh` | Start Blockscout (checks Docker + Ganache first) |
-| `./setup-blockscout.sh stop` | Stop all containers |
-| `./setup-blockscout.sh reset` | Destroy data and restart fresh |
-| `./setup-blockscout.sh logs` | Tail backend logs |
-| `./setup-blockscout.sh status` | Show running containers |
-
-**Remote / tunnel access:** If accessing Blockscout through a reverse proxy or Cloudflare Tunnel, update the `NEXT_PUBLIC_APP_HOST`, `NEXT_PUBLIC_API_HOST`, and protocol/port variables in `devops/docker-compose.yml` to match your public domain.
 
 ## Quick Demo
 
@@ -189,9 +161,6 @@ Once running:
     templates/index.html        -- Bootstrap 5 UI (5 tabs)
     static/style.css            -- Dark theme
     static/app.js               -- Frontend logic
-  devops/
-    docker-compose.yml          -- Blockscout + PostgreSQL stack
-    setup-blockscout.sh         -- Bootstrap script for Blockscout
   data/                         -- Generated at runtime
   requirements.txt
 ```
@@ -208,4 +177,4 @@ Once running:
 
 ## Note
 
-This is a simple educational demonstration system.
+This is an simple educational demonstration system.
